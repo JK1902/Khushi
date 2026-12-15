@@ -397,7 +397,7 @@ const trackI=$('#track i'),trackE=$('#track'),hdr=$('header');
 const NYC_LAT=40.71,NYC_LON=-74.01;
 const nycNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',month:'numeric',day:'numeric',year:'numeric',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
  const d0=Date.UTC(+p.year,0,0),doy=Math.round((Date.UTC(+p.year,+p.month-1,+p.day)-d0)/864e5);return{h:(+p.hour%24)+(+p.minute)/60,doy,label:new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).format(new Date())}};
-const sunTimes=doy=>({rise:6.33-.95*Math.cos(2*Math.PI*(doy+10)/365),set:18.5+2.0*Math.cos(2*Math.PI*(doy+10)/365+Math.PI)*-1});
+const sunTimes=doy=>{const c=Math.cos(2*Math.PI*(doy+10)/365);return{rise:6.33+.95*c,set:18.5-2.0*c}};
 // palettes: [base, mid, hi, low]
 const PAL={night:[[.09,.08,.2],[.17,.11,.3],[.36,.26,.52],[.04,.03,.11]],dawn:[[.992,.905,.93],[.965,.77,.83],[1,.975,.96],[.93,.66,.76]],morning:[[.97,.93,.92],[.97,.84,.86],[1,.99,.95],[.86,.76,.88]],day:[[.8,.91,.99],[.62,.82,.97],[1,1,.97],[.5,.74,.95]],golden:[[.99,.93,.82],[.99,.82,.66],[1,.97,.88],[.9,.7,.7]],sunset:[[1,.78,.6],[.96,.52,.5],[1,.88,.66],[.62,.3,.5]],dusk:[[.5,.3,.5],[.3,.18,.42],[.78,.5,.6],[.12,.08,.24]]};
 function skyAt(h,doy){const {rise,set}=sunTimes(doy);
@@ -432,12 +432,12 @@ function updateSky(dt,time){
  const tcloud=wx==='clear'?0:wx==='cloudy'?.7:wx==='rain'?.95:.6;
  const k=cur_.first?1:1-Math.exp(-dt*1.5);cur_.first=false;
  const names=['cB','cM','cH','cL'];
- names.forEach((nm,i)=>{const t=S.pal[i];let c=t;if(tcloud>0&&wx!=='snow'&&S.dark<.5){/* overcast dims the day a little */}
+ names.forEach((nm,i)=>{const t=S.pal[i];let c=t;{const g=wx==='rain'?.62:wx==='cloudy'?.3:wx==='snow'?.12:0;if(g>0){const L=(t[0]*.3+t[1]*.5+t[2]*.2)*(wx==='rain'?.58:.85),sl=[L*.95,L*.98,L*1.12];c=t.map((v,j)=>lerp(v,sl[j],g*(1-S.dark*.35)))}}
   const u=bgU[nm].value;u.x=lerp(u.x,c[0],k);u.y=lerp(u.y,c[1],k);u.z=lerp(u.z,c[2],k)});
  bgU.cloud.value=lerp(bgU.cloud.value,tcloud,k);
  bgU.star.value=lerp(bgU.star.value,S.stars*(1-tcloud*.8),k);
  // sun by day, moon by night
- const isDay=S.dark<.5,fr=isDay?S.dayFrac:cl(((h+24-18.5)%24)/12);
+ const isDay=S.dark<.5,st_=sunTimes(n.doy),fr=isDay?S.dayFrac:cl(((h+24-st_.set)%24)/(24-(st_.set-st_.rise)));
  bgU.sunP.value.set(lerp(.12,.95,fr),.74+.16*Math.sin(Math.PI*fr));
  const sunsetTint=S.sunset;bgU.sunC.value.set(lerp(1,1,sunsetTint),lerp(.93,.6,sunsetTint),lerp(.75,.4,sunsetTint));
  if(!isDay)bgU.sunC.value.set(.7,.78,1);
@@ -455,7 +455,7 @@ function updateSky(dt,time){
   for(const d of drops){d.y+=dt*d.v*1.1;d.x-=dt*d.v*.12;if(d.y>1.05){d.y=-.05;d.x=Math.random()*1.1}if(d.x<-.05)d.x=1.05;const x=d.x*FW,y=d.y*FH,l=d.l*(FH/760);fg.moveTo(x,y);fg.lineTo(x-l*.16,y+l)}fg.stroke()}
  if(snowA>.02){for(const f of flakes){f.y+=dt*f.v;f.ph+=dt;if(f.y>1.03){f.y=-.03;f.x=Math.random()}const x=(f.x+Math.sin(f.ph*.8)*.012)*FW,y=f.y*FH,r=f.r*(FH/760);
   const g=fg.createRadialGradient(x,y,0,x,y,r*2);g.addColorStop(0,`rgba(255,246,250,${.95*snowA})`);g.addColorStop(.45,`rgba(255,170,200,${.7*snowA})`);g.addColorStop(1,'rgba(255,150,190,0)');fg.fillStyle=g;fg.beginPath();fg.arc(x,y,r*2,0,7);fg.fill()}}
- window.SKY={cB:bgU.cB.value.toArray(),cM:bgU.cM.value.toArray(),cH:bgU.cH.value.toArray(),cL:bgU.cL.value.toArray(),cloud:bgU.cloud.value,dark:S.dark,day:S.day,dayFrac:S.dayFrac,sunset:S.sunset,wx,rain:rainA,snow:snowA,h};
+ window.SKY={cB:bgU.cB.value.toArray(),cM:bgU.cM.value.toArray(),cH:bgU.cH.value.toArray(),cL:bgU.cL.value.toArray(),cloud:bgU.cloud.value,dark:S.dark,day:S.day,dayFrac:S.dayFrac,sunset:S.sunset,wx,rain:rainA,snow:snowA,h,nfr:fr};
  {const m=bgU.cB.value,n2=bgU.cM.value,c2=[(m.x+n2.x)/2,(m.y+n2.y)/2,(m.z+n2.z)/2].map(v=>Math.round(v*255)),hex='#'+c2.map(v=>v.toString(16).padStart(2,'0')).join('');scrT+=dt;if((hex!==scrCol&&scrT>.7)||(tone>.5)!==(tone2>.5)){scrCol=hex;tone2=tone;scrT=0;drawScreen()}}
  if(time%1<dt)labelWx()}
 let journeyVisible=true;
@@ -568,7 +568,7 @@ cards.forEach((c,i)=>{if(!i)return;
   for(let b=1;b<N;b++){const y=Math.round(horizon*b/N),c=css(mx(top,hor,b/(N-1)));for(let x=(b&1);x<W;x+=3)px(x,y-1,1,1,c)}
   // stars, sun / moon
   if(night)stars.forEach(s=>{if(((tk>>4)+s.p)%7)px(Math.round(s.x*scaleX),s.y,1,1,css(WH,(.8-cl*.7)*Math.min(1,dark*1.4)))});
-  const arc=night?Math.min(1,Math.max(0,((S.h+24-18.5)%24)/12)):(S.dayFrac||.5),ox=Math.round(W*(.1+.8*arc)),oy=Math.round(52-30*Math.sin(Math.PI*arc));
+  const arc=night?(S.nfr==null?.5:S.nfr):(S.dayFrac||.5),ox=Math.round(W*(.1+.8*arc)),oy=Math.round(52-30*Math.sin(Math.PI*arc));
   const vis_=1-Math.min(1,cl*.85);
   if(vis_>.12){ if(night){const m=css([250,244,225],vis_);px(ox+1,oy,4,6,m);px(ox,oy+1,6,4,m);px(ox+3,oy,3,4,css(mx(top,hor,.3),vis_))}
    else{const sc=mx([255,236,170],[255,150,110],S.sunset||0);px(ox-5,oy-5,12,12,css(sc,.14*vis_));px(ox-3,oy-3,8,8,css(sc,.28*vis_));px(ox-1,oy-1,4,4,css(sc,vis_));px(ox,oy,2,2,css(WH,vis_))}}
