@@ -40,12 +40,12 @@ header nav a:last-child:hover{background:#f6d3dd}
 #cap .bar{display:flex;gap:6px;margin-top:26px}
 #cap .bar i{width:22px;height:3px;border-radius:3px;background:var(--hb,#3b1c2a22);transition:background .3s,width .3s}
 #cap .bar i.on{background:var(--rose);width:40px}
-#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0;transition:opacity .6s}
 #wx{background:none;border:0;appearance:none;position:fixed;left:4.5vw;bottom:14px;z-index:36;font:500 13px var(--sans);color:var(--hm,#93677a);padding:8px 2px;transition:opacity .4s;cursor:default;pointer-events:none;user-select:none;letter-spacing:.01em}
 #track{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(240px,42vw);height:2px;border-radius:2px;background:#3b1c2a24;z-index:35;pointer-events:none;overflow:hidden;transition:opacity .4s}
 #track i{display:block;height:100%;width:100%;background:var(--rose);transform-origin:0 50%;transform:scaleX(0)}
 .ch{display:inline-block;will-change:transform}
-#work{position:relative;z-index:2;background:transparent}
+#work{position:relative;z-index:2;background:linear-gradient(180deg,#fdeef2 0%,#fadbe5 55%,#f5c9d8 100%)}
 .wstage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1600px}
 .whead{position:absolute;left:4.5vw;right:4.5vw;top:76px;display:flex;justify-content:flex-end;z-index:50}
 .whead span{font-size:13px;color:var(--hm,#93677a);font-variant-numeric:tabular-nums}
@@ -68,7 +68,7 @@ header nav a:last-child:hover{background:#f6d3dd}
 .links{display:flex;flex-wrap:wrap;gap:22px;margin-top:6px;font-size:15px}
 .links a{text-decoration:none;border-bottom:1px solid #d9718f88;padding-bottom:3px}
 .links a:hover{color:var(--rose)}
-footer{position:relative;z-index:2;background:transparent;color:var(--hi,#3b1c2a);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;border-top:0}
+footer>*{position:relative;z-index:1}footer::before{content:'';position:absolute;left:0;right:0;top:0;height:240px;background:linear-gradient(180deg,#f5c9d8,#f5c9d800);pointer-events:none}footer{position:relative;z-index:2;background:transparent;color:var(--hi,#3b1c2a);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;border-top:0}
 .fmain{flex:1;padding:clamp(70px,12vh,140px) 4.5vw 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(30px,6vw,100px);align-content:center}
 footer h2{font-size:clamp(52px,8vw,128px);line-height:.96}
 footer h2 em{font-style:normal;color:var(--rose)}
@@ -112,13 +112,13 @@ footer h2 em{font-style:normal;color:var(--rose)}
       <h1 id="hi">Hi, I'm <em>Khushi.</em></h1>
       <p>Engineer with a diploma and a Bachelor of Science in Computer Science, looking to grow in data and AI, and in product roles like product management, product design and product analytics.</p>
     </div>
-    <div id="cap"><span class="n" id="capN"></span><h2 id="capT"></h2><p id="capP"></p><div class="bar" id="bar"></div></div>
+    <div id="cap"><h2 id="capT"></h2><p id="capP"></p></div>
   </div>
 </section>
 
 <section id="work">
   <div class="wstage">
-    <div class="whead"><span id="wcount"></span></div>
+    
     <div id="deck"></div>
   </div>
 </section>
@@ -126,7 +126,7 @@ footer h2 em{font-style:normal;color:var(--rose)}
   <div class="fmain">
     <h2>Happy to <em>connect.</em></h2>
     <div class="fcol"><p>I'm open to full-time positions, research collaborations, and projects.</p>
-      <div class="flinks"><a href="#">Email <span>↗</span></a><a href="#">LinkedIn <span>↗</span></a><a href="#">GitHub <span>↗</span></a><a href="#">Resume <span>↗</span></a></div></div>
+      <div class="flinks"><a href="mailto:panchal.v.khushi@gmail.com">Email <span>↗</span></a><a href="https://www.linkedin.com/in/khushi-panchal-/" target="_blank" rel="noopener">LinkedIn <span>↗</span></a><a href="https://github.com/JK1902" target="_blank" rel="noopener">GitHub <span>↗</span></a><a href="resume/Khushi_Panchal_Resume.pdf" target="_blank" rel="noopener">Resume <span>↗</span></a></div></div>
   </div>
   <div class="fnote"><span></span><span>© 2026 Khushi</span></div>
   <div class="pxwrap"><canvas id="hero-px" aria-label="Pixel-art New York skyline with a girl walking along the street"></canvas></div>
@@ -142,37 +142,32 @@ footer h2 em{font-style:normal;color:var(--rose)}
 // ---------- content ----------
 // x,y = centre on the lid in a 1000x680 layout, w = width there, r = tilt (deg)
 const STICKERS=[
- {src:'lj',x:330,y:300,w:175,r:4,t:'Lok Jagruti Kendra University',p:'Where my engineering story started, back home in Ahmedabad.'},
- {src:'wsu',x:115,y:270,w:165,r:-8,t:'Washington State University',p:'Go Cougs. Engineering at the Voiland College.'},
- {src:'isc',x:805,y:135,w:190,r:-3,t:'International Students’ Council',p:'Representing international students on campus and helping them feel at home.'},
- {src:'wsuintl',x:300,y:525,w:340,r:3,t:'WSU International',p:'Bringing WSU to the world, and the world to WSU.'},
- {src:'esic',x:565,y:115,w:150,r:5,t:'Energy Systems Innovation Center',p:'Research on the power and energy systems of the future.'},
- {src:'xrvr',x:560,y:335,w:200,r:-2,t:'WSU XR/VR Club',p:'Building immersive worlds in extended and virtual reality.'},
- {src:'nvidia',x:625,y:548,w:190,r:-5,t:'NVIDIA certified',p:'Earned an NVIDIA certification, digging into GPUs and AI.'},
- {src:'bn',x:852,y:345,w:160,r:6,t:'Barnes & Noble',p:'Bookshelves, busy rushes and a lot of good conversations.'},
- {src:'khushi',x:255,y:100,w:300,r:-4,t:'Khushi Fountain',p:'Water features and fountains, in business since 1988.'},
+ {src:'lj',x:330,y:300,w:175,r:4,t:'LJ University',p:'Where my engineering journey began, with a Diploma in Information Technology.'},
+ {src:'wsu',x:115,y:270,w:165,r:-8,t:'Washington State University',p:'Bachelor of Science in Computer Science, and a teaching assistant for Python and algorithms.'},
+ {src:'esic',x:565,y:115,w:150,r:5,t:'Energy System Innovation Center',p:'Web development intern: built and shipped the center’s landing page.'},
+ {src:'xrvr',x:560,y:335,w:200,r:-2,t:'WSU XR/VR Club',p:'President. Ran workshops, events and collaborative projects.'},
+ {src:'isc',x:805,y:135,w:190,r:-3,t:'International Student Council',p:'Vice President. Led a 10-member cabinet, the budget, and cultural showcases for 400+ students.'},
+ {src:'wsuintl',x:300,y:525,w:340,r:3,t:'WSU International',p:'Part of the international community at WSU.'},
+ {src:'nvidia',x:625,y:548,w:190,r:-5,t:'NVIDIA Deep Learning Institute',p:'Certified in deep learning.'},
+ {src:'bn',x:852,y:345,w:160,r:6,t:'Barnes & Noble',p:''},
+ {src:'khushi',x:255,y:100,w:300,r:-4,t:'Khushi Fountain',p:''},
  {src:'nyc',x:865,y:552,w:190,r:4,t:'New York City',p:'The skyline I keep coming back to.'}
 ];
 const PROJECTS=[
- {t:'Student insights dashboard',p:'Survey and enrollment data cleaned, modelled and turned into a dashboard that answers real questions.',tags:['SQL','Python','Tableau'],bg:'#f5c9d6',a:'#c0577a'},
- {t:'Product analytics case study',p:'A product teardown with funnel analysis and a prioritised roadmap, from metrics to recommendations.',tags:['Analytics','Product'],bg:'#f2d4c4',a:'#c9744f'},
- {t:'GPU image classifier',p:'A CUDA-accelerated vision model trained during NVIDIA coursework, from dataset to deployment.',tags:['PyTorch','CUDA'],bg:'#e4d2ee',a:'#8a5ab0'},
- {t:'ISC event hub',p:'One place for international students to find council events, RSVP and meet people.',tags:['React','Firebase'],bg:'#f7c4c9',a:'#b83a52'},
- {t:'Khushi Fountain site',p:'A refreshed website and catalogue for a fountain business that has been around since 1988.',tags:['Web','Design'],bg:'#d5dcf2',a:'#5a74c0'},
- {t:'Bookstore inventory app',p:'A scan-and-shelve tool that makes restocking a busy campus bookstore faster.',tags:['Swift','Barcode'],bg:'#f4d9b8',a:'#c08a3e'}
+ {t:'International Application Rating Algorithm',p:'A web system that scores international applicants for WSU Admissions. A custom algorithm weighs multiple criteria so reviews are faster, fairer and consistent. Built and deployed with a team.',tags:['TypeScript','Azure','Web app'],gh:'https://github.com/Stevieb253/CPTS421_International_Rating_Algorithm',live:'https://iara-app-25.azurewebsites.net/login',bg:'#f5c9d6',a:'#c0577a'},
+ {t:'Flight Route Analysis',p:'A multi-page Streamlit dashboard for U.S. domestic flights. It explores fares and demand, trains and compares regression models, forecasts trends, and maps routes interactively.',tags:['Python','Streamlit','Pandas','Plotly','scikit-learn'],gh:'https://github.com/JK1902/Flight_Route_Analysis',live:null,bg:'#e4d2ee',a:'#8a5ab0'},
+ {t:'Room Booking System',p:'A room reservation web app built in a four-person team, with a relational database, booking workflows and a clean web interface.',tags:['Django','Python','SQL','HTML/CSS'],gh:'https://github.com/Jacawb/CPTS_451-Project',live:null,bg:'#f2d4c4',a:'#c9744f'}
 ];
 const N=STICKERS.length,INTRO=1.25,STK=.85,FLIP=3.2,H=INTRO+N*STK+FLIP+1;
 document.getElementById('journey').style.height=`calc(${H} * 100svh)`;
 document.getElementById('work').style.height=`calc(${PROJECTS.length} * 100svh)`;
 const $=s=>document.querySelector(s);
-$('#bar').innerHTML=STICKERS.map(()=>'<i></i>').join('');
-$('#deck').innerHTML=PROJECTS.map((p,i)=>`<article class="exhibit" style="z-index:${i+1}"><figure style="background:${p.bg};--a:${p.a}"><div class="win"><div class="bar"><b></b><b></b><b></b></div><div class="bd"><u class="l1"></u><u class="l2"></u><u class="b1"></u><u class="b2"></u></div></div></figure><div class="txt"><span class="no">Exhibit ${String(i+1).padStart(2,'0')}</span><h3>${p.t}</h3><p>${p.p}</p><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div><div class="links"><a href="#">View project ↗</a><a href="#">Watch demo ↗</a></div></div></article>`).join('');
-const bars=[...document.querySelectorAll('#bar i')];
+$('#deck').innerHTML=PROJECTS.map((p,i)=>`<article class="exhibit" style="z-index:${i+1}"><figure style="background:${p.bg};--a:${p.a}"><div class="win"><div class="bar"><b></b><b></b><b></b></div><div class="bd"><u class="l1"></u><u class="l2"></u><u class="b1"></u><u class="b2"></u></div></div></figure><div class="txt"><span class="no">Exhibit ${String(i+1).padStart(2,'0')}</span><h3>${p.t}</h3><p>${p.p}</p><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div><div class="links"><a href="${p.gh}" target="_blank" rel="noopener">View code ↗</a>${p.live?`<a href="${p.live}" target="_blank" rel="noopener">Live site ↗</a>`:''}</div></div></article>`).join('');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- smooth scroll ----------
 gsap.registerPlugin(ScrollTrigger,SplitText);
-const lenis=new Lenis({lerp:.085,smoothWheel:true});
+const lenis=new Lenis({lerp:.055,smoothWheel:true,wheelMultiplier:.85,touchMultiplier:1.2});
 lenis.on('scroll',ScrollTrigger.update);
 gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const id=a.getAttribute('href');lenis.scrollTo(id==='#top'?0:id,{duration:1.6})}));
@@ -320,8 +315,8 @@ const lidM=mesh(slab(LW,LD,LT,.12),alu,V(0,LD/2,0));lidG.add(lidM);
 const SW=LW-.15,SH=LD-.15;
 const screenMat=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false,transparent:true});
 const screen=new T.Mesh(new T.PlaneGeometry(SW,SH),screenMat);screen.position.set(0,LD/2,LT/2+.002);lidG.add(screen);
-let scrCol='#fdeef2',tone=0,tone2=0,scrT=0;
-function drawScreen(){const W=1600,H=Math.round(1600*SH/SW),r=.12/SW*W;screenMat.map=cvTex(W,H,(g,w,h)=>{g.fillStyle=scrCol;g.beginPath();g.roundRect(0,0,w,h,r);g.fill();g.fillStyle=tone2>.5?'#fbeaf3':'#3b1c2a';g.textAlign='center';g.textBaseline='middle';g.font=`${h*.22}px "Instrument Serif",Georgia,serif`;g.fillText('Projects',w/2,h*.5)});screenMat.needsUpdate=true}
+let scrCol='#fdeef2',tone=0,tone2=0,scrT=0,pinkZone=false;
+function drawScreen(){const W=1600,H=Math.round(1600*SH/SW),r=.12/SW*W;screenMat.map=cvTex(W,H,(g,w,h)=>{g.fillStyle=scrCol;g.beginPath();g.roundRect(0,0,w,h,r);g.fill();g.fillStyle='#3b1c2a';g.textAlign='center';g.textBaseline='middle';g.font=`${h*.22}px "Instrument Serif",Georgia,serif`;g.fillText('Projects',w/2,h*.5)});screenMat.needsUpdate=true}
 drawScreen();document.fonts.load('80px "Instrument Serif"').then(drawScreen).catch(()=>{});
 // apple-free logo dot on lid back
 const logo=new T.Mesh(new T.CircleGeometry(.07,32),new T.MeshStandardMaterial({color:0xe8e3e1,metalness:.9,roughness:.15}));logo.position.set(0,LD/2,-LT/2-.002);logo.rotation.y=Math.PI;lidG.add(logo);
@@ -331,7 +326,7 @@ STICKERS.forEach((s,i)=>{
  const tex=loader.load(`assets/${s.src}.png`,t=>{const a=t.image.height/t.image.width;st.scale.set(1,a,1);st.userData.a=a});tex.encoding=T.sRGBEncoding;tex.anisotropy=8;
  const mat=new T.MeshStandardMaterial({map:tex,transparent:true,roughness:.55,metalness:0,alphaTest:.02});
  const u={dim:{value:0},glow:{value:0}};
- mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);sh.fragmentShader='uniform float dim,glow;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','float L=dot(gl_FragColor.rgb,vec3(.299,.587,.114));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(L)*.75+.18,dim);gl_FragColor.rgb+=glow*.06;gl_FragColor.a*=1.-dim*.35;\n#include <dithering_fragment>')};
+ mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);sh.fragmentShader='uniform float dim,glow;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','float L=dot(gl_FragColor.rgb,vec3(.299,.587,.114));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(L)*.75+.18,dim);gl_FragColor.rgb*=vec3(.9,.855,.885);gl_FragColor.rgb+=glow*.03;gl_FragColor.a*=1.-dim*.35;\n#include <dithering_fragment>')};
  const pivot=new T.Group();
  const w=s.w/1000*LW;pivot.position.set(-((s.x/1000)-.5)*LW*.94,LD/2+(.5-s.y/680)*LD*.94,-LT/2-.004-i*.0008);pivot.rotation.y=Math.PI;lidG.add(pivot);
  const st=new T.Mesh(new T.PlaneGeometry(1,1),mat);st.userData.a=1;st.castShadow=false;st.receiveShadow=true;
@@ -414,7 +409,13 @@ const WX=['clear','cloudy','rain','snow'];let wx=(Date.now()-BAKED.at<6*36e5&&Da
 const WXL={clear:'Clear',cloudy:'Cloudy',rain:'Rain',snow:'Snow'};
 const sky={tgt:null};
 function wmo(c){return c>=71&&c<=77||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95?'rain':c===0||c===1?'clear':'cloudy'}
-const pullWx=()=>fetch(`https://api.open-meteo.com/v1/forecast?latitude=${NYC_LAT}&longitude=${NYC_LON}&current=weather_code`,{cache:'no-store'}).then(r=>r.json()).then(j=>{wx=wmo(j.current.weather_code);wxLive=true;labelWx()}).catch(()=>{});pullWx();setInterval(pullWx,6e5);
+const pullWx=async()=>{let nws=null,om=null,prec=null;
+ try{const r=await fetch('https://api.weather.gov/stations/KNYC/observations/latest',{headers:{Accept:'application/geo+json'},cache:'no-store'}),j=await r.json(),t=((j.properties.textDescription||'')+' '+(j.properties.presentWeather||[]).map(x=>x.weather).join(' ')).toLowerCase();
+  nws=/snow|flurr|sleet|ice pellets|freezing/.test(t)?'snow':/rain|drizzle|shower|thunder|storm/.test(t)?'rain':/cloud|overcast|fog|mist|haze/.test(t)?'cloudy':/clear|sunny|fair/.test(t)?'clear':null}catch(e){}
+ try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${NYC_LAT}&longitude=${NYC_LON}&current=weather_code,precipitation,rain,showers,snowfall,cloud_cover`,{cache:'no-store'}),j=await r.json(),c=j.current;
+  om=wmo(c.weather_code);if(c.snowfall>0)prec='snow';else if(c.rain>0||c.showers>0||c.precipitation>0)prec='rain'}catch(e){}
+ const w=prec||(nws==='rain'||nws==='snow'?nws:null)||(om==='rain'||om==='snow'?om:null)||nws||om;
+ if(w){wx=w;wxLive=true;labelWx()}};pullWx();setInterval(pullWx,6e5);
 const wxBtn=$('#wx');
 function labelWx(){const n=nycNow();wxBtn.textContent=`New York · ${hourOverride==null?n.label:hourOverride.toFixed(1)+'h'} · ${WXL[wx]}`}
 
@@ -441,7 +442,7 @@ function updateSky(dt,time){
  if(!isDay)bgU.sunC.value.set(.7,.78,1);
  bgU.sunI.value=lerp(bgU.sunI.value,(isDay?.9:.35)*(1-ss(.3,1,tcloud)*.6),k);
  // text tone: light text when it's dark
- const want=S.dark>.55?1:0;tone=lerp(tone,want,k);
+ const want=(S.dark>.55&&!pinkZone)?1:0;tone=lerp(tone,want,k);
  const rt=document.documentElement.style;
  if(tone>.5){rt.setProperty('--hi','#fbeaf3');rt.setProperty('--hp','#e7cfe0');rt.setProperty('--hm','#b99bb4');rt.setProperty('--hb','#ffffff33')}
  else{rt.setProperty('--hi','#3b1c2a');rt.setProperty('--hp','#5d3546');rt.setProperty('--hm','#93677a');rt.setProperty('--hb','#3b1c2a22')}
@@ -454,7 +455,6 @@ function updateSky(dt,time){
  if(snowA>.02){for(const f of flakes){f.y+=dt*f.v;f.ph+=dt;if(f.y>1.03){f.y=-.03;f.x=Math.random()}const x=(f.x+Math.sin(f.ph*.8)*.012)*FW,y=f.y*FH,r=f.r*(FH/760);
   const g=fg.createRadialGradient(x,y,0,x,y,r*2);g.addColorStop(0,`rgba(255,246,250,${.95*snowA})`);g.addColorStop(.45,`rgba(255,170,200,${.7*snowA})`);g.addColorStop(1,'rgba(255,150,190,0)');fg.fillStyle=g;fg.beginPath();fg.arc(x,y,r*2,0,7);fg.fill()}}
  window.SKY={cB:bgU.cB.value.toArray(),cM:bgU.cM.value.toArray(),cH:bgU.cH.value.toArray(),cL:bgU.cL.value.toArray(),cloud:bgU.cloud.value,dark:S.dark,day:S.day,dayFrac:S.dayFrac,sunset:S.sunset,wx,rain:rainA,snow:snowA,h,nfr:fr};
- {const m=bgU.cB.value,n2=bgU.cM.value,c2=[(m.x+n2.x)/2,(m.y+n2.y)/2,(m.z+n2.z)/2].map(v=>Math.round(v*255)),hex='#'+c2.map(v=>v.toString(16).padStart(2,'0')).join('');scrT+=dt;if((hex!==scrCol&&scrT>.7)||(tone>.5)!==(tone2>.5)){scrCol=hex;tone2=tone;scrT=0;drawScreen()}}
  if(time%1<dt)labelWx()}
 let journeyVisible=true;
 
@@ -465,9 +465,8 @@ split.chars.forEach(c=>c.classList.add('ch'));
 gsap.from(split.chars,{yPercent:130,rotate:12,scale:.6,opacity:0,stagger:.035,duration:1.1,ease:'back.out(2.2)',delay:.25});
 gsap.from('#intro p,#intro .hand',{y:30,opacity:0,duration:1,stagger:.12,delay:.7,ease:'power3.out'});
 function setCap(i){
- $('#capN').textContent=`${String(i+1).padStart(2,'0')} / ${N}`;$('#capT').textContent=STICKERS[i].t;$('#capP').textContent=STICKERS[i].p;
- bars.forEach((b,j)=>b.classList.toggle('on',j===i));
- const sp=new SplitText('#capT',{type:'chars,words'});
+ $('#capT').textContent=STICKERS[i].t;$('#capP').textContent=STICKERS[i].p;
+  const sp=new SplitText('#capT',{type:'chars,words'});
  gsap.from(sp.chars,{yPercent:110,opacity:0,stagger:.018,duration:.6,ease:'back.out(2)'});
  gsap.from('#capP',{y:16,opacity:0,duration:.5,ease:'power2.out'});
 }
@@ -477,7 +476,7 @@ function tick(_,dt){
  {const mx2=document.documentElement.scrollHeight-innerHeight,p=mx2>0?cl(scrollY/mx2):0;trackI.style.transform=`scaleX(${p})`;trackE.style.opacity=p>.97?0:1}
  const r=journey.getBoundingClientRect(),u=cl(-r.top/Hh/(H-1))*(H-1);
  cur=reduce?u:lerp(cur,u,1-Math.exp(-dt*7));
- journeyVisible=r.bottom>70;updateSky(dt,time);wxBtn.style.opacity=journeyVisible?1:0;
+ journeyVisible=r.bottom>70;{const wk=$('#work'),fs=wk.offsetTop-innerHeight*.35;pinkZone=scrollY>fs&&scrollY<wk.offsetTop+wk.offsetHeight-innerHeight*.5;fxc.style.opacity=pinkZone?0:1}updateSky(dt,time);wxBtn.style.opacity=journeyVisible?1:0;
  if(r.bottom<0){renderer.clear();renderer.render(bgScene,bgCam);return}
  bgU.s.value=cur/H;
  const a=ease(cl(cur/INTRO)),k=(cur-INTRO)/STK,f=cl((cur-INTRO-N*STK)/FLIP);
@@ -526,9 +525,8 @@ function tick(_,dt){
 gsap.ticker.add(tick);
 // ---------- project wheel ----------
 const cards=gsap.utils.toArray('.exhibit'),nP=cards.length;
-const wc=$('#wcount');wc.textContent=`01 / ${String(nP).padStart(2,'0')}`;
 gsap.set(cards.slice(1),{yPercent:112,rotation:9});
-const tl=gsap.timeline({scrollTrigger:{trigger:'#work',start:'top top',end:'bottom bottom',scrub:.8,onUpdate:s=>{wc.textContent=`${String(Math.min(nP,1+Math.round(s.progress*(nP-1)))).padStart(2,'0')} / ${String(nP).padStart(2,'0')}`}}});
+const tl=gsap.timeline({scrollTrigger:{trigger:'#work',start:'top top',end:'bottom bottom',scrub:1.4}});
 cards.forEach((c,i)=>{if(!i)return;
  tl.to(c,{yPercent:0,rotation:0,duration:1,ease:'power2.out'},i-1);
  for(let b=1;b<=3&&i-b>=0;b++)tl.to(cards[i-b],{rotation:-3*b,yPercent:-2.5*b,scale:1-.06*b,opacity:b===3?0:1,duration:1,ease:'power2.out'},i-1);
